@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using these metadata."
+type: software
+title: "Every cyclic Jacobi ordering converges for real symmetric matrices of order five"
+abstract: "Unrefereed research candidate. For real symmetric matrices of order five, in exact arithmetic, every one of the 10! = 3,628,800 cyclic orderings of the ten pairs gives convergence to a diagonal matrix of the eigenvalues, when each pivot is annihilated with an angle |φ| ≤ π/4, a zero pivot gives the identity, and either sign is allowed at a nonzero pivot with equal diagonal entries. Order five, real symmetric matrices, angles at most π/4 with the identity at zero pivots, and exact arithmetic only. Not covered: order six and above, complex Hermitian matrices, eigenvector convergence, rounding errors, and rates for the 62 hardest classes. Computer-assisted proof, prepared with AI assistance. Checked internally by an exact verifier, two separately written constructions of the equations that agree coefficient by coefficient, twelve deliberate faults that must be rejected, and adversarial review by a second AI model. Both constructions rest on the same written analytic reduction, which the programs do not check. Not peer reviewed; not formalised in a proof assistant."
+authors:
+  - name: "Anonymous"
+version: "0.1.0-candidate"
+date-released: "2026-12-21"
+doi: "10.5281/zenodo.25504284"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25504284"
+    description: "This version"
+  - type: doi
+    value: "10.5281/zenodo.25504283"
+    description: "All versions (concept DOI)"
+repository-code: "https://github.com/ipitchford/cyclic-jacobi-every-ordering-order-five"
+url: "https://evidencepress.org/releases/cyclic-jacobi-every-ordering-order-five/"
+license:
+  - CC0-1.0
+  - MIT
+keywords:
+  - "cyclic Jacobi method"
+  - "symmetric eigenvalue problem"
+  - "Jacobi rotations"
+  - "pivot strategy"
+  - "global convergence"
+  - "one-sided Jacobi method"
+  - "computer-assisted proof"
+  - "exact arithmetic"
+  - "numerical linear algebra"
+preferred-citation:
+  type: article
+  title: "Every cyclic Jacobi ordering converges for real symmetric matrices of order five"
+  authors:
+    - name: "Anonymous"
+  year: 2026
+  doi: "10.5281/zenodo.25504284"
+  publisher:
+    name: "Zenodo"
+  notes: "Version 0.1.0-candidate; unrefereed"

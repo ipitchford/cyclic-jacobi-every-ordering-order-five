@@ -1,0 +1,105 @@
+{
+ "title": "Every cyclic Jacobi ordering converges for real symmetric matrices of order five",
+ "upload_type": "publication",
+ "publication_type": "preprint",
+ "description": "<p><strong>Unrefereed research candidate.</strong> Every cyclic Jacobi ordering converges for real symmetric matrices of order five: with rotation angles |φ| ≤ π/4 and the identity at zero pivots.</p><p><strong>Context.</strong> The cyclic Jacobi method diagonalizes a real symmetric matrix by plane rotations, visiting the off-diagonal pairs in a fixed order that is repeated sweep after sweep. Forsythe and Henrici asked in 1960 whether every such order leads to convergence. Begović Kovač and Hari proved this for order four in 2018. This release treats order five.</p><p><strong>Results.</strong> (1) Theorem 1: for real symmetric matrices of order five, in exact arithmetic, every one of the 10! = 3,628,800 cyclic orderings of the ten pairs gives convergence to a diagonal matrix of the eigenvalues, when each pivot is annihilated with an angle |φ| ≤ π/4, a zero pivot gives the identity, and either sign is allowed at a nonzero pivot with equal diagonal entries. (2) The orderings fall into 356 classes. Tracking which entries must tend to zero settles 287, and using separated diagonal limits settles 7 more. The other 62 can fail only if four diagonal entries share a limit; nine quadratic equations derived from the spectrum are then shown inconsistent by exact polynomial elimination in 2,752 branches. (3) The zero-pivot rule cannot be dropped: an exact two-sweep cycle of order four exists if nonidentity rotations are allowed at a zero pivot with equal diagonal entries (Remark 2). (4) Corollary 11: in exact arithmetic, the Gram matrices of the one-sided (Hestenes) method on a matrix with five columns tend to diagonal form under the same rule. Convergence of the iterated matrix itself is not claimed.</p><p><strong>Related work.</strong> Begović Kovač and Hari proved convergence for every ordering at order four and for the generalized serial family. Nazareth (1975) proved it for orderings produced by a recursive Procedure P. At order five these two families together reach 174 of the 356 classes; the other 182 lie outside both. They were not compared with every other family in the literature. No priority claim is made.</p><p><strong>Scope.</strong> Order five, real symmetric matrices, angles at most π/4 with the identity at zero pivots, and exact arithmetic only. Not covered: order six and above, complex Hermitian matrices, eigenvector convergence, rounding errors, and rates for the 62 hardest classes.</p><p><strong>Assurance.</strong> Computer-assisted proof, prepared with AI assistance. Checked internally by an exact verifier, two separately written constructions of the equations that agree coefficient by coefficient, twelve deliberate faults that must be rejected, and adversarial review by a second AI model. Both constructions rest on the same written analytic reduction, which the programs do not check. Not peer reviewed; not formalised in a proof assistant.</p><p><strong>Author and licences.</strong> Author: Anonymous. Text and data: CC0-1.0. Original code: MIT. External sources keep their own terms.</p>",
+ "creators": [
+  {
+   "name": "Anonymous"
+  }
+ ],
+ "access_right": "open",
+ "license": "cc-zero",
+ "version": "0.1.0-candidate",
+ "publication_date": "2026-12-21",
+ "keywords": [
+  "cyclic Jacobi method",
+  "symmetric eigenvalue problem",
+  "Jacobi rotations",
+  "pivot strategy",
+  "global convergence",
+  "one-sided Jacobi method",
+  "computer-assisted proof",
+  "exact arithmetic",
+  "numerical linear algebra"
+ ],
+ "notes": "Text and data CC0-1.0; original code MIT (see LICENSE.md). External sources keep their own terms.",
+ "related_identifiers": [
+  {
+   "identifier": "https://github.com/ipitchford/cyclic-jacobi-every-ordering-order-five/tree/v0.1.0-candidate",
+   "relation": "isSupplementTo",
+   "scheme": "url"
+  },
+  {
+   "identifier": "https://evidencepress.org/releases/cyclic-jacobi-every-ordering-order-five/",
+   "relation": "isDocumentedBy",
+   "scheme": "url"
+  },
+  {
+   "identifier": "10.1007/s11075-017-0396-8",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1016/j.laa.2017.03.003",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1016/j.laa.2024.07.012",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1090/S0002-9947-1960-0109825-2",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1137/0111032",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1553/etna_vol63s83",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1137/0106008",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1016/0024-3795(68)90023-2",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1137/0106005",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1137/0910002",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1137/S0895479890179631",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1016/0024-3795(75)90063-4",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1137/0610025",
+   "relation": "references",
+   "scheme": "doi"
+  }
+ ],
+ "doi": "10.5281/zenodo.25504284"
+}

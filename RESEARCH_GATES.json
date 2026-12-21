@@ -1,0 +1,199 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 21 December 2026 for 0.1.0-candidate from the paper and the dated prior-art records of the same day. It records scrutiny performed, not historical priority; a negative search is not proof of novelty.",
+ "contributionMap": [
+  {
+   "claim": "Theorem 1: for real symmetric matrices of order five, in exact arithmetic, every cyclic ordering of the ten pairs gives convergence of the Jacobi method to a diagonal matrix, with angles at most pi/4, the identity at zero pivots and either sign at tied nonzero pivots",
+   "unit": "statement",
+   "paperLocation": "Section 1.2 (Theorem 1); proof in Sections 3-8",
+   "searches": [
+    {
+     "date": "2026-12-21",
+     "corpus": "arXiv API sorted by date (to 21 December 2026), Semantic Scholar (citation list of the order-four paper; publication lists of Hari and of Begović Kovač), web search, GitHub repository and code search, Zenodo title search, hexagonmath.org, and the Evidence Press catalogue (feed.json)",
+     "query": "Jacobi cyclic convergence; Jacobi pivot strategies; Forsythe Henrici; global convergence of the cyclic Jacobi method for general cyclic pivot strategies; every cyclic pivot strategy 5x5"
+    }
+   ],
+   "closestPriorWork": "Begović Kovač and Hari 2018 (every ordering at order four, with a uniform three-sweep contraction); Begović Kovač and Hari 2024 (generalized serial strategies); Nazareth 1975 (Procedure P); Mascarenhas 1995 (convergence of the diagonal for arbitrary orderings)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "dated prior-art searches of 21 December 2026; a negative search of limited scope is not proof of novelty; no priority claim"
+  },
+  {
+   "claim": "Coverage: the generalized serial family and Procedure P together reach 174 of the 356 oriented classes at order five and none of the 62 classes with four tied limits",
+   "unit": "identification",
+   "paperLocation": "Section 10",
+   "searches": [
+    {
+     "date": "2026-12-21",
+     "corpus": "arXiv API sorted by date (to 21 December 2026), Semantic Scholar (citation list of the order-four paper; publication lists of Hari and of Begović Kovač), web search, GitHub repository and code search, Zenodo title search, hexagonmath.org, and the Evidence Press catalogue (feed.json)",
+     "query": "Nazareth 1975 Procedure P; generalized serial pivot strategies; parallel Jacobi orderings"
+    }
+   ],
+   "closestPriorWork": "Nazareth 1975 and Begović Kovač and Hari 2024 prove convergence for the two families; the count at order five is this work",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "relative to these two families only; other families in the literature were not compared; dated prior-art searches of 21 December 2026; a negative search of limited scope is not proof of novelty; no priority claim"
+  },
+  {
+   "claim": "Remark 2: an exact two-sweep cycle of order four when nonidentity rotations are allowed at a zero pivot with equal diagonal entries",
+   "unit": "object",
+   "paperLocation": "Section 2 (Remark 2)",
+   "searches": [
+    {
+     "date": "2026-12-21",
+     "corpus": "arXiv API sorted by date (to 21 December 2026), Semantic Scholar (citation list of the order-four paper; publication lists of Hari and of Begović Kovač), web search, GitHub repository and code search, Zenodo title search, hexagonmath.org, and the Evidence Press catalogue (feed.json)",
+     "query": "cyclic Jacobi non-convergence example, zero pivot, Forsythe Henrici conditions"
+    }
+   ],
+   "closestPriorWork": "Forsythe and Henrici 1960 give an example with angle pi/2, outside their angle condition; Begović Kovač and Hari 2017 state the identity convention at zero pivots in their order-four parallel analysis",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "dated prior-art searches of 21 December 2026; a negative search of limited scope is not proof of novelty; no priority claim"
+  },
+  {
+   "claim": "Corollary 11: the Gram matrices of the one-sided (Hestenes) method on five columns tend to diagonal form",
+   "unit": "statement",
+   "paperLocation": "Section 9 (Corollary 11)",
+   "searches": [
+    {
+     "date": "2026-12-21",
+     "corpus": "arXiv API sorted by date (to 21 December 2026), Semantic Scholar (citation list of the order-four paper; publication lists of Hari and of Begović Kovač), web search, GitHub repository and code search, Zenodo title search, hexagonmath.org, and the Evidence Press catalogue (feed.json)",
+     "query": "one-sided Jacobi convergence cyclic orderings"
+    }
+   ],
+   "closestPriorWork": "Hestenes 1958 (the one-sided method); the equivalence with the two-sided method on the Gram matrix is standard",
+   "verdict": "partially-known-cited",
+   "verdictNote": "a direct consequence of Theorem 1 through the standard equivalence"
+  },
+  {
+   "claim": "Method: zero propagation over all classes, rigidity of a four-index core as a signed matching, second-order spectral identities, and exact elimination over Q[t]",
+   "unit": "method",
+   "paperLocation": "Sections 4-8",
+   "searches": [
+    {
+     "date": "2026-12-21",
+     "corpus": "arXiv API sorted by date (to 21 December 2026), Semantic Scholar (citation list of the order-four paper; publication lists of Hari and of Begović Kovač), web search, GitHub repository and code search, Zenodo title search, hexagonmath.org, and the Evidence Press catalogue (feed.json)",
+     "query": "cyclic Jacobi convergence proof, weak equivalence of orderings, computer-assisted"
+    }
+   ],
+   "closestPriorWork": "Hansen 1963 and Shroff and Schreiber 1989 (equivalence of orderings); Mascarenhas 1995 (diagonal limits); Begović Kovač and Hari 2018 (order four, by a contraction over three sweeps)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "equivalence of orderings and convergence of the diagonal are known; the reduction to a signed matching and the second-order exclusion are this work"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "E. Begović Kovač and V. Hari, Jacobi method for symmetric 4x4 matrices converges for every cyclic pivot strategy, Numer. Algorithms 78 (2018), 701-720; arXiv:1701.02387v2",
+   "usedFor": "the order-four result and its method",
+   "readWhat": "introduction and Theorem 3",
+   "evidenceLocator": "https://arxiv.org/abs/1701.02387",
+   "date": "2026-12-21"
+  },
+  {
+   "citation": "E. Begović Kovač and V. Hari, On the global convergence of the Jacobi method for symmetric matrices of order 4 under parallel strategies, Linear Algebra Appl. 524 (2017), 199-234; arXiv:1701.02334v2",
+   "usedFor": "identity convention at zero pivots; small progress in one sweep",
+   "readWhat": "Theorem 5.3 and Appendix A.3(ii)",
+   "evidenceLocator": "https://arxiv.org/abs/1701.02334",
+   "date": "2026-12-21"
+  },
+  {
+   "citation": "E. Begović Kovač and V. Hari, Convergence of the complex block Jacobi methods under the generalized serial pivot strategies, Linear Algebra Appl. 699 (2024), 421-458; arXiv:2401.00533v2",
+   "usedFor": "definition and convergence of the generalized serial family",
+   "readWhat": "Section 4 and Corollary 4.5",
+   "evidenceLocator": "https://arxiv.org/abs/2401.00533",
+   "date": "2026-12-21"
+  },
+  {
+   "citation": "V. Hari and E. Begović Kovač, Convergence of the cyclic and quasi-cyclic block Jacobi methods, arXiv:1604.05825v3 (2017)",
+   "usedFor": "serial, wavefront and weak-wavefront strategies",
+   "readWhat": "Sections 2 and 3",
+   "evidenceLocator": "https://arxiv.org/abs/1604.05825",
+   "date": "2026-12-21"
+  },
+  {
+   "citation": "L. Nazareth, On the convergence of the cyclic Jacobi method, Linear Algebra Appl. 12 (1975), 151-164",
+   "usedFor": "Procedure P and its angle rule",
+   "readWhat": "the whole paper",
+   "evidenceLocator": "https://doi.org/10.1016/0024-3795(75)90063-4",
+   "date": "2026-12-21"
+  },
+  {
+   "citation": "G. E. Forsythe and P. Henrici, The cyclic Jacobi method for computing the principal values of a complex matrix, Trans. Amer. Math. Soc. 94 (1960), 1-23",
+   "usedFor": "the question and conditions (II), (IV) and (V)",
+   "readWhat": "the pages cited: 2, 3, 5 and 23, and Section 2.5",
+   "evidenceLocator": "https://doi.org/10.1090/S0002-9947-1960-0109825-2",
+   "date": "2026-12-21"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "Order five only",
+   "closingQuestion": "Do all cyclic orderings converge at order six and above?",
+   "triedOrSearched": "the diagonal limits and the propagation rules do not depend on the order; the rigidity statement does",
+   "estimatedCost": "research problem and a much larger computation",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "separate question",
+   "whyNotClosedNow": "Section 11"
+  },
+  {
+   "limitation": "No rate for the 62 hardest classes",
+   "closingQuestion": "Can the argument for these classes be made quantitative?",
+   "triedOrSearched": "the proof is by contradiction and gives no rate",
+   "estimatedCost": "research problem",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "separate question",
+   "whyNotClosedNow": "Section 11"
+  },
+  {
+   "limitation": "Real symmetric matrices only; exact arithmetic only",
+   "closingQuestion": "Do the complex Hermitian case and a rounding-error version hold?",
+   "triedOrSearched": "neither is addressed",
+   "estimatedCost": "new analysis",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "separate question",
+   "whyNotClosedNow": "Section 11"
+  },
+  {
+   "limitation": "The 182 classes outside the generalized serial family and Procedure P were not compared with other families",
+   "closingQuestion": "Does another published family contain any of them?",
+   "triedOrSearched": "generalized serial and Procedure P were enumerated exactly; all 720 five-round parallel orderings were classified",
+   "estimatedCost": "moderate; each family needs its own enumeration",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "does not affect Theorem 1",
+   "whyNotClosedNow": "Section 10"
+  },
+  {
+   "limitation": "Both equation builders share one written reduction and one arithmetic library",
+   "closingQuestion": "Can the reduction itself be formalised?",
+   "triedOrSearched": "two builders agree in all 2,752 branches; a separate implementation of zero propagation agreed during internal review",
+   "estimatedCost": "a formalisation project",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "needs substantial tooling",
+   "whyNotClosedNow": "Section 11"
+  },
+  {
+   "limitation": "Not peer reviewed; not formalised in a proof assistant; checks are internal and AI-assisted",
+   "closingQuestion": "Can a specialist referee or a formalisation confirm the argument?",
+   "triedOrSearched": "adversarial AI review and a simulated five-role review",
+   "estimatedCost": "weeks of specialist reading; a formalisation project",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "needs external refereeing",
+   "whyNotClosedNow": "outside this release"
+  }
+ ],
+ "extensionScout": {
+  "by": "research lead, with AI-assisted reviews",
+  "date": "2026-12-21",
+  "proposals": [
+   "state the consequence for the one-sided method",
+   "treat order six and above"
+  ],
+  "actions": [
+   "Corollary 11 was added",
+   "larger orders were set aside: new rigidity statements and a larger computation are needed (Section 11)"
+  ]
+ }
+}

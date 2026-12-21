@@ -1,0 +1,35 @@
+name: verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.7"
+      - name: Digests of every shipped file
+        run: |
+          set -euo pipefail
+          sha256sum -c MANIFEST.sha256
+          sha256sum -c SHA256SUMS
+      - name: Install python-flint
+        run: python -m pip install -r requirements.txt
+      - name: Exact verifier, quick mode
+        run: |
+          set -euo pipefail
+          PYTHON="$(command -v python)" sh verify.sh quick | tee "${RUNNER_TEMP:-/tmp}/quick.out"
+          tail -1 "${RUNNER_TEMP:-/tmp}/quick.out" | grep -qx 'PASS quick'
+          grep -qx 'four 62 34 1724400' "${RUNNER_TEMP:-/tmp}/quick.out"
+          grep -qx 'placements 72 quadratic 0 cubic 2752 unit 2752 moduli 15858' "${RUNNER_TEMP:-/tmp}/quick.out"
+          grep -qx 'independent coefficient comparisons 2752 branches' "${RUNNER_TEMP:-/tmp}/quick.out"

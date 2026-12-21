@@ -1,0 +1,1260 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=28mm,top=27mm,bottom=28mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,fancyhdr,xcolor,tabularx,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{17455A}
+\definecolor{warm}{HTML}{B4532A}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Anonymous},
+  pdftitle={Every cyclic Jacobi ordering converges for real symmetric matrices of order five}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Every cyclic Jacobi ordering converges at order five}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}[theorem]{Finite computation}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\mathrm I}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\setlength{\emergencystretch}{1.3em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink} Every cyclic Jacobi ordering converges\\[3pt]
+for real symmetric matrices of order five\par}
+\medskip
+{\large\itshape with rotation angles $|\phi|\le\pi/4$ and the identity at zero pivots\par}
+\medskip
+{\large Anonymous}\\[2pt]
+{\small 21 December 2026 \(\cdot\) \doi{10.5281/zenodo.25504284} \(\cdot\) version 0.1.0-candidate}
+\end{center}
+\begin{abstract}
+The cyclic Jacobi method diagonalizes a real symmetric matrix by plane
+rotations, visiting the off-diagonal pairs in a fixed order that is repeated
+sweep after sweep. Forsythe and Henrici asked in 1960 whether every such
+cyclic order leads to convergence. For matrices of order four the answer was
+shown to be yes by Begovi\'c Kova\v c and Hari in 2018; for order five and
+above it has remained open. We prove that for real symmetric matrices of
+order five every one of the $10!=3{,}628{,}800$ cyclic orderings of the ten
+pairs gives convergence to a diagonal matrix in exact arithmetic, for the
+standard rule: annihilate each pivot with an angle $|\phi|\le\pi/4$, use the
+identity when the pivot is already zero, and allow either sign when a
+nonzero pivot has equal diagonal entries. The proof is computer-assisted.
+Up to relabelling and the usual equivalences there are 356 classes of
+orderings. Zero propagation and separation of diagonal limits settle 294 of
+them, including every class that meets the generalized serial family or
+contains an order produced by Nazareth's Procedure~P. The remaining 62 can
+fail only if four
+diagonal entries tend to a common limit while the limiting off-diagonal
+part moves between signed perfect matchings; second-order spectral
+identities then give nine quadratic constraints that exact polynomial
+elimination shows to be inconsistent. The zero-pivot convention cannot be
+dropped: a two-sweep cycle of order four shows that if nonidentity rotations
+are allowed at a zero pivot with equal diagonals, convergence can fail. All
+finite steps are replayed by a self-contained exact verifier.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The method and the question}
+Jacobi's method for the symmetric eigenvalue problem is one of the oldest
+matrix algorithms and remains in use because of its accuracy and natural
+parallelism. Each step chooses a pair of indices $(i,j)$ and applies a plane
+rotation in coordinates $i,j$ that makes the $(i,j)$ entry zero. The sum of
+squares of the off-diagonal entries falls by exactly the square of the entry
+removed, but later rotations can refill entries that were zero. In a
+\emph{cyclic} method the pairs are visited in a fixed order, which is then
+repeated. For the row-by-row and column-by-column orders convergence was
+proved by Forsythe and Henrici \cite{FH}, and a long line of work has
+studied rates and enlarged the set of orders that are known to work
+\cite{Henrici58,Hansen,HZ,Naz,SS,LukPark,Masc,block,serial,Hari25}. Forsythe and Henrici asked
+whether \emph{every} cyclic order converges \cite[p.~23]{FH}. Begovi\'c
+Kova\v c and Hari answered this for order four \cite{four}. They and others
+observed that for every order $n\ge4$ some cyclic orders make almost no
+progress in a single sweep \cite{parallel}, so arguments that look at one
+sweep at a time cannot settle the general case.
+
+\subsection{The answer at order five}
+\begin{theorem}\label{main}
+Let $A_0$ be any real symmetric $5\times5$ matrix. Fix any word, that is,
+any ordering of the ten unordered pairs $ij$, and repeat it indefinitely in
+exact arithmetic. At each step annihilate the pivot entry by a plane rotation
+with $|\phi|\le\pi/4$, use the identity whenever the pivot entry is zero,
+and allow either admissible sign, independently at each occurrence, when a
+nonzero pivot has equal diagonal entries. Then
+\[
+ S(A_k)^2:=\sum_{i<j}(A_k)_{ij}^2\longrightarrow0,
+\]
+and $A_k$ converges to a diagonal matrix of the eigenvalues of $A_0$.
+\end{theorem}
+
+Repeated eigenvalues are allowed. Theorem~\ref{main} is a convergence
+statement only. For 287 of the 356 classes the proof gives an explicit, but
+extremely weak, contraction factor per sweep (Section~\ref{sec:bounds}); for
+the remaining classes it gives no rate. Eigenvector convergence, floating-point
+behaviour, complex Hermitian matrices and orders $n\ge6$ are not addressed.
+A direct consequence for the one-sided method is Corollary~\ref{onesided}.
+
+\paragraph{Why the zero-pivot convention matters.}
+Forsythe and Henrici require each rotation to annihilate its pivot, their
+condition (II) \cite[p.~2]{FH}, and keep all angles in a closed subinterval
+of $(-\pi/2,\pi/2)$, their condition (IV) \cite[p.~3]{FH}. If the pivot block
+is a multiple of the identity, every rotation annihilates the pivot, so
+these conditions permit nonidentity rotations there. Remark~\ref{cycle}
+gives an exact two-sweep cycle of order four, for a parallel order, in
+which every step is of this kind and the matrix never approaches
+diagonal form. Theorem~\ref{main} therefore answers the order-five case of
+the question for the standard acute rule with the identity at zero pivots,
+the convention made explicit in the order-four parallel analysis
+\cite[Appendix~A.3(ii)]{parallel}.
+It does not answer it for the literal conditions quoted above, under which
+the answer is already negative at order four.
+
+\subsection{What is new}
+The new result is the statement for \emph{all} orders of order five.
+Up to cyclic shifts, exchanges of adjacent commuting pairs and relabelling of
+indices, the $10!$ words fall into 356 oriented classes
+(Section~\ref{sec:finite}). Of these, 165 meet the generalized serial family
+of Begovi\'c Kova\v c and Hari, whose convergence is known \cite{serial};
+as described in \cite{block,serial}, this family contains the serial,
+wavefront and weak-wavefront strategies. An exact audit of Nazareth's
+Procedure~P \cite{Naz} shows that it reaches those 165 classes and nine
+more, 174 in all (Section~\ref{sec:coverage}). The other 182 classes,
+containing $2{,}521{,}920$ of the $3{,}628{,}800$ words, are reached by
+neither family; they include all 62 classes that need the new argument of
+Sections~\ref{sec:rigid}--\ref{sec:exclusion}. Among the 720 parallel orders
+that execute the ten pairs as five rounds of two disjoint pairs, 600 lie in
+one of these 62 classes and 120 in the class of the row-cyclic order; which
+case occurs depends on the order of the rounds. Table~\ref{tab:claims}
+lists every claim and how it is established.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}X>{\raggedright\arraybackslash}p{0.2\linewidth}@{}}
+\toprule
+Claim & Precise content & How it is established\\
+\midrule
+Theorem~\ref{main} & Convergence for every cyclic order at $n=5$, under the
+stated angle, zero-pivot and tie rules & Written proof plus Finite
+computations~\ref{census}, \ref{wordform}, \ref{ranks}\\
+Census (Finite computation~\ref{census}) & 356 oriented classes; 287 closed
+by zero propagation, 7 by splits, 62 with four tied limits, 72 placements &
+Exact enumeration and propagation; class partition and sizes recomputed by separate code\\
+Explicit bounds (\S\ref{sec:bounds}) & One- or two-sweep contraction
+certificates for 287 classes & Exact replay of \texttt{bounds.py}\\
+Exclusion (Finite computation~\ref{ranks}) & Nine equations have no nonzero
+real solution for any $t>0$ in 2,752 branches & Exact elimination over
+$\Q[t]$, two independent equation builders\\
+Remark~\ref{cycle} & Two-sweep exact cycle at $n=4$ when a zero pivot with
+equal diagonals may be rotated & Exact arithmetic in $\Q(\sqrt2)$\\
+Corollary~\ref{onesided} & Gram matrices of one-sided (Hestenes) Jacobi on
+five columns tend to diagonal form & Equivalence with Theorem~\ref{main}\\
+Coverage (\S\ref{sec:coverage}) & Generalized serial and Procedure~P reach
+174 classes, none of the 62; parallel orders split 120/600 between a serial
+and a four-tied class & Auxiliary exact script, not part of the proof\\
+\bottomrule
+\end{tabularx}
+\caption{Claims of the paper and how each is checked.}\label{tab:claims}
+\end{table}
+
+\subsection{How the proof works}
+Figure~\ref{fig:road} summarizes the argument. Suppose a trajectory does not
+converge, so the off-diagonal norm $S$ tends to a positive limit.
+\begin{enumerate}
+\item \emph{Diagonal limits} (Section~\ref{sec:diag}). Every diagonal entry
+converges, and if all five limits agree the matrix converges. Changes of word
+that preserve the existence of a bad trajectory are described.
+\item \emph{Zero propagation} (Section~\ref{sec:finite}). Entries that are
+annihilated, or that are rotated together with vanishing entries, must tend
+to zero. A finite search through all 356 classes shows that this alone forces
+convergence in 287 of them; using separated diagonal limits it forces four
+limits to coincide and the fifth index $b$ to decouple in the rest.
+\item \emph{Rigidity} (Section~\ref{sec:rigid}). In the surviving case the
+$4\times4$ core tends to a signed perfect matching that moves between the
+three matchings of four vertices, with every core rotation tending to
+$\pm\pi/4$. The exact spectrum is then $1,1,-1,-1,r$.
+\item \emph{Second order} (Sections~\ref{sec:scale}--\ref{sec:second}).
+Rescaling the small couplings to $b$ at a common rate produces a nonzero
+vector $z$ that must satisfy nine homogeneous quadratic equations derived
+from the spectral identity at stage boundaries.
+\item \emph{Exact exclusion} (Section~\ref{sec:exclusion}). For every
+placement, sign pattern and value of $t=1/r>0$, elimination over $\Q[t]$
+shows that these equations force $z=0$, a contradiction.
+\end{enumerate}
+Section~\ref{sec:coverage} relates the classes to earlier work,
+Section~\ref{sec:discussion} discusses consequences and open problems, and
+Section~\ref{sec:summary} summarizes the paper in plain language.
+Table~\ref{tab:notation} collects notation.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=ink,rounded corners=2pt,align=center,font=\small,
+              inner sep=4pt,text width=3.55cm,minimum height=1.05cm},
+  res/.style={draw=warm,rounded corners=2pt,align=center,font=\small,
+              inner sep=3pt,text width=2.6cm,fill=warm!8},
+  ar/.style={-{Latex[length=2mm]},draw=ink,thick}]
+\node[box] (a) {356 oriented classes\\ $3{,}628{,}800$ words};
+\node[box,below=0.55cm of a] (b) {zero propagation\\(no diagonal information)};
+\node[box,below=0.55cm of b] (c) {separated diagonal\\limits (15 splits)};
+\node[box,below=0.55cm of c] (d) {four tied limits:\\signed-matching rigidity};
+\node[box,below=0.55cm of d] (e) {nine quadratics,\\exact elimination};
+\node[res,right=0.7cm of b] (b2) {287 classes\\converge};
+\node[res,right=0.7cm of c] (c2) {7 classes\\converge};
+\node[res,right=0.7cm of e] (e2) {62 classes\\(72 placements)\\converge};
+\draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e);
+\draw[ar] (b)--(b2); \draw[ar] (c)--(c2); \draw[ar] (e)--(e2);
+\begin{scope}[xshift=9.1cm,yshift=-3.1cm]
+ \foreach \n/\x/\y in {1/0/1.3,2/1.3/1.3,3/1.3/0,4/0/0}
+   \node[circle,draw=ink,fill=white,inner sep=1.6pt,font=\footnotesize] (v\n) at (\x,\y) {\n};
+ \node[circle,draw=warm,fill=warm!10,inner sep=1.6pt,font=\footnotesize] (vb) at (0.65,-1.35) {$b$};
+ \draw[ink,very thick] (v1)--(v2) node[midway,above,font=\scriptsize]{$\pm1$};
+ \draw[ink,very thick] (v3)--(v4) node[midway,below,font=\scriptsize]{$\pm1$};
+ \draw[ink!45,dashed] (v1)--(v3); \draw[ink!45,dashed] (v2)--(v4);
+ \draw[ink!45,dotted] (v1)--(v4); \draw[ink!45,dotted] (v2)--(v3);
+ \foreach \n in {3,4} \draw[warm,densely dashed] (vb)--(v\n);
+ \draw[warm,densely dashed] (vb) to[bend left=40] (v1);
+ \draw[warm,densely dashed] (vb) to[bend right=40] (v2);
+ \node[font=\scriptsize,align=center,text width=3.4cm] at (0.65,-2.35)
+   {core limit: signed matching;\\couplings to $b$ are $O(\eps)$};
+\end{scope}
+\end{tikzpicture}
+\caption{Left: the chain of reductions with the number of classes settled
+at each stage (Finite computation~\ref{census}). Right: the only
+configuration that survives the first two stages. Four core indices have a
+common diagonal limit; the core tends to a signed perfect matching (solid),
+which each stage of two disjoint $\pm\pi/4$ rotations carries to the next
+matching (dashed, then dotted); the couplings to the fifth index $b$ tend to
+zero. The proof shows that the rescaled couplings $z$ cannot be nonzero.}
+\label{fig:road}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$p$, $d_i$ & pivot entry $A_{ij}$ before a step; diagonal entry $A_{ii}$\\
+$c,s,q$ & cosine, sine and tangent of the rotation angle $\phi$, $|q|\le1$\\
+$S$, $S_\infty$ & off-diagonal norm $(\sum_{i<j}A_{ij}^2)^{1/2}$ and its limit\\
+word, sweep & an ordering of the ten pairs; one pass through it\\
+weak equivalence & cyclic shifts and exchanges of adjacent disjoint pairs\\
+oriented class & weak equivalence together with relabelling of indices\\
+$b$, core & the decoupling index and the other four indices\\
+star, stage & a step meeting $b$; two consecutive disjoint core rotations\\
+$P,\mathcal A,N$ & preceding, current and next perfect matching of the core\\
+$C,x,a,r$ & core block, couplings to $b$, entry $(b,b)$ and its limit\\
+$K$, $t$ & limit of the scaled core, a signed matching at stage starts; $t=1/r$\\
+$\eps_\nu$, $z$, $D_i$, $B$ & common scale; limits of $x/\eps$, $C_{ii}/\eps^2$, $p/\eps^2$\\
+$F$, $H$ & limits of $(C^2-\id)/\eps^2$ and of the regenerated entry over $\eps^2$\\
+\bottomrule
+\end{tabular}
+\caption{Notation. Matchings are written $P,\mathcal A,N$ to avoid a clash with the matrix $A$.}
+\label{tab:notation}
+\end{table}
+
+\section{The angle rule}\label{sec:rule}
+A word lists each unordered pair of distinct indices exactly once. A sweep
+executes the word from left to right. At the pair $ij$ the pivot is the
+\emph{entry} $p=A_{ij}$ before the step. With $d_i=A_{ii}$, take
+\[
+ A'=RAR\T,\qquad
+ R|_{ij}=\begin{pmatrix}c&s\\-s&c\end{pmatrix},
+ \qquad c=\cos\phi,\quad s=\sin\phi,\quad q=s/c.
+\]
+Here $R$ is the identity on the other coordinates. The standard acute rule
+sets $A'_{ij}=0$ with $|\phi|\le\pi/4$ and sets $\phi=0$ whenever $p=0$,
+including when $d_i=d_j$. For $p\ne0$ the equation
+$q(d_i-d_j)=(1-q^2)p$ selects a unique $q\in[-1,1]$ unless $d_i=d_j$,
+when both $q=1$ and $q=-1$ are possible.
+
+\begin{remark}[A cycle when zero pivots with equal diagonals may be rotated]\label{cycle}
+Use indices $1$ through $4$ here. Take zero diagonal and upper triangle
+zero except for $a_{13}=a_{24}=1$. Repeat the word
+\[
+ (12),(34),(13),(24),(14),(23),
+\]
+a parallel order of three rounds of two disjoint pairs.
+Use multiples of $\pi/4$ with signs $(-,+,-,+,-,+)$ on the first
+sweep and $(-,-,-,-,+,+)$ on the second, repeating these two rows.
+The following table gives the entire upper triangle after each pair of
+disjoint rotations. Entries outside the indicated edges are zero.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}rr}
+\toprule
+\text{Steps completed}&\text{Edges in order}&\multicolumn{2}{c}{\text{Values}}\\
+\midrule
+0&13,\ 24& 1& 1\\
+2&14,\ 23&-1& 1\\
+4&12,\ 34&-1&-1\\
+6&13,\ 24& 1&-1\\
+8&14,\ 23& 1& 1\\
+10&12,\ 34&-1& 1\\
+12&13,\ 24& 1& 1\\
+\bottomrule
+\end{array}
+\]
+For example, between pairs $12$ and $34$ the initial cross block is $\id_2$.
+The two rotations produce $R(-\pi/4)\id_2 R(+\pi/4)\T$ on this block,
+giving the second row of the table. The same multiplication gives each
+successive row. At each pair of steps both selected blocks start at zero,
+and the first rotation leaves the disjoint block unchanged. Thus every
+pivot is zero with equal diagonal entries, every rotation annihilates its
+pivot with $|\phi|=\pi/4$, the diagonal stays zero, $S^2=2$, and the entire
+matrix returns after twelve steps. Every step satisfies Forsythe and Henrici's
+annihilation condition (II), and also their weaker condition (V) for every
+admissible $t$ \cite[p.~5]{FH}, since the pivot is zero before and after;
+all angles lie in $[-\pi/4,\pi/4]$, so (IV) holds. The script \texttt{cycle.py} checks each
+individual congruence over $\Q[\sqrt2]$. Appending a zero fifth row and
+column and the four missing pairs with identity rotations gives an
+order-five example. Neither cycle is admissible in Theorem~\ref{main},
+which uses the identity at every zero pivot. Forsythe and Henrici's own
+example in their \S2.5 uses the angle $\pi/2$, outside their angle condition.
+\end{remark}
+
+Begovi\'c Kova\v c and Hari \cite[\S1, Theorem~3]{four} obtain a uniform
+three-sweep contraction for order four from sweep number $t\ge1$.
+Their Theorem~5.3 in \cite{parallel} gives arbitrarily small relative
+progress in a single sweep. In five dimensions even a fifth row tending to
+zero off the diagonal can perturb the four-dimensional iteration at every
+sweep. Our proof tracks these perturbations.
+
+\section{Limiting diagonals and reductions of a word}\label{sec:diag}
+The rotated block and the preservation of the Euclidean norm of each
+incident pair give
+\[
+ d_i'=d_i+qp,\qquad d_j'=d_j-qp,\qquad S(A')^2=S(A)^2-p^2.
+\]
+Indeed the new pivot is $c^2((1-q^2)p-q(d_i-d_j))$, and substituting its
+vanishing into the diagonal formulas gives the stated changes.
+Consequently $S$ has a limit $S_\infty$, the pivots are square summable,
+and all diagonal increments tend to zero.
+
+\begin{lemma}\label{diag}
+Every labelled diagonal converges. If all five limits agree, then $S_\infty=0$.
+\end{lemma}
+\begin{proof}
+The new diagonal pair consists of the two eigenvalues of its old block.
+It has the same sum and absolute gap $\sqrt{(d_i-d_j)^2+4p^2}$, so
+the larger entry can only increase and the smaller can only decrease.
+For each $k$, the sum of the $k$ largest diagonals is the maximum over
+all subsets of size $k$. A maximizing subset using both or neither of
+the changed positions retains its sum. If it uses one, choosing the
+larger new entry gives at least the old sum. Thus each maximum is
+nondecreasing and bounded by the constant Frobenius norm times
+$\sqrt k$. Taking differences of convergent partial sums proves convergence
+of the sorted list.
+
+If there are several distinct limits in that list, choose disjoint
+open intervals of radius less than one quarter of their minimum separation.
+Eventually every diagonal lies in their union and each increment is
+smaller than the distance between any two intervals. Each label then
+stays in one interval. Its distance to the corresponding center tends to
+zero because every sorted position in that interval converges to the center.
+With one limit labelled convergence follows directly. In this last case
+the common limit is the invariant mean $\bar d$. The nonnegative sum
+$\sum_i(d_i-\bar d)^2$ increases by $2p^2$ at a step and tends to zero.
+It is identically zero, forcing every pivot to vanish. Each step is then
+the identity. One sweep tests every entry, hence the initial matrix is diagonal.
+\end{proof}
+Convergence of the diagonal for arbitrary orderings was proved by
+Mascarenhas \cite{Masc}; we include the short argument because the labelled
+form is used below. The remaining question is whether $S_\infty$
+can be positive. Assume henceforth that it is.
+
+\subsection{What a change of word preserves}
+Record the rotation chosen at each occurrence as part of a trajectory.
+A permutation of labels conjugates every matrix and rotation, changing
+the sign of the angle if the ordered endpoints are reversed. Its inverse
+permutation recovers the trajectory. Similarly a fixed diagonal sign
+conjugation multiplies the angle on $ij$ by the product of the two signs.
+For an exchange of adjacent disjoint pairs, each rotation leaves the
+other's pivot block intact. Exchange the two recorded rotations along
+with their pairs. They commute, so the endpoint and all later choices
+are preserved. Repeating the exchange in every sweep is self-inverse.
+These bijections include every occurrence of a nonzero tied pivot, with
+no consistency requirement on its signs. They preserve $S_\infty$ by
+invariance or agreement at common endpoints.
+
+A cyclic shift drops a prefix, and the complementary shift then drops
+the rest of one sweep. Thus on trajectories identified when their tails
+agree up to deletion of whole sweeps, these shifts are inverse bijections.
+On one-sided histories a deleted prefix need not be recoverable.
+For existence of a counterexample the two forward deletions suffice.
+A disjoint exchange across the cut is implemented by shifting first.
+We call shifts and disjoint exchanges \emph{weak equivalence}, following
+the usage that goes back to Hansen \cite{Hansen} and Shroff and Schreiber
+\cite{SS}. Allowing also arbitrary relabellings defines our oriented classes. Reversal need
+not preserve trajectories, and both orientations are tested.
+
+
+\section{A finite reduction to four tied indices}\label{sec:finite}
+Label the vertices $0,1,2,3,4$ from here on. Encode the edges
+\[
+ 01,\ 02,\ 03,\ 04,\ 12,\ 13,\ 14,\ 23,\ 24,\ 34
+\]
+by the successive digits $0,\ldots,9$. Anchor a word by rotating it to
+start with digit $0$. Enumerate all $9!$ anchored words in lexicographic
+order. At each unassigned word explore its orbit by the following moves,
+reanchoring at each move.
+\begin{itemize}
+\item Exchange any two circularly adjacent disjoint edges.
+\item Apply either vertex permutation $(0\,1)$ or $(0\,1\,2\,3\,4)$.
+\end{itemize}
+The permutations generate all relabellings since conjugates give adjacent
+transpositions. Anchoring removes exactly the shifts, and each move is
+invertible in the generated set. Thus the traversal gives the least
+representative and, by multiplying the orbit size by ten, the labelled
+count. Reversing a representative and looking up its anchored word gives
+the reverse class.
+
+For comparison we flag the \emph{generalized serial} family in
+\cite[\S4, pp.~10--11 of the arXiv version]{serial}. Its seeds here concatenate the columns
+$j=1,\ldots,4$, with the pairs $ij$, $0\le i<j$, in arbitrary order
+within column $j$. Include their reverses. Row versions result by reversing
+the vertex labelling. Take all oriented classes meeting this seed set.
+Relabellings commute with shifting and transport disjoint swaps to disjoint
+swaps, so this closure gives the stated definition. The corresponding
+convergence result is \cite[Corollary~4.5]{serial}. For block methods see
+also \cite[Theorem~3.11]{block} under its block transformation hypotheses.
+The proof here checks every class directly.
+
+\subsection{Propagation rules}
+The ten phases are the positions just before successive pivots, taken
+modulo the word length. A mark at a phase certifies that the specified
+entry tends to zero along that phase as the sweep count tends to infinity.
+Mark every pivot before and after its step. Copy marks on unchanged
+edges in either direction. For a rotated pair of entries
+\[
+ X=cx+sy,\qquad Y=-sx+cy,
+\]
+mark all four when one of $x,X$ and one of $y,Y$ are marked. Indeed two
+inputs or two outputs suffice by orthogonality. Given $x,Y$, solve
+$y=(Y+sx)/c$, $X=(x+sY)/c$. Given $X,y$, solve
+$x=(X-sy)/c$, $Y=(y-sX)/c$. Here $c\ge 1/\sqrt2$.
+The wrap from the last phase to the first merely offsets the sweep
+number by one. Iterate until no mark is added, on at most 100 positions.
+
+If the pivot joins unequal diagonal limits, $q\to0$ by the pivot equation.
+All entries are bounded by orthogonal similarity, so every change at
+this step tends to zero. In that case copy all marks in both directions.
+Test this extra rule for every two-part split of the indices, only at
+steps crossing the split. It is valid if the parts are unions of equal-limit
+groups. Each split has a smaller part of size one or two, giving $5+10$
+tests.
+
+\begin{fact}\label{census}
+The enumeration and propagation in \texttt{schedule.py}, checked against
+\texttt{cases.json} by \texttt{verify.py}, give the following partition.
+The second count column identifies reversals only for reporting.
+\begin{center}
+\normalfont\begin{tabular}{@{}lrrr@{}}
+\toprule
+First applicable test & Oriented & Paired & Labelled words\\
+\midrule
+Generalized serial, all marked &165&93&1,034,880\\
+Other, all marked without a split &122&69&839,040\\
+All splits give all marks &7&4&30,480\\
+Surviving singleton splits &62&34&1,724,400\\
+\midrule
+Total &356&200&3,628,800\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the last two rows every split of size two gives all marks. For each
+of the 72 surviving choices of representative and singleton $b$, every
+entry incident to $b$ is marked at every phase.
+\end{fact}
+
+All marks imply $S_\infty=0$. If there were at least three distinct
+diagonal limits, some union of equal-limit groups would have size two.
+Indeed either a doubleton occurs or at least two singletons occur.
+With exactly two distinct limits the groups have sizes $3+2$ or $4+1$, and
+the first is again excluded by a split of size two. Lemma~\ref{diag}
+excludes one common limit. Thus a counterexample must have four identical
+limits and one different limit at an index $b$ whose singleton split
+survives.
+
+\subsection{Explicit bounds without cyclic identification}\label{sec:bounds}
+There is an additional check for the first 287 classes. In a fixed
+open window let $e$ be the largest absolute pivot. Both sides of each
+annihilation are bounded by $e$ on the pivot coordinate. An unchanged
+coordinate carries the same bound across the step. When one of $x,X$ and one of $y,Y$
+in the rotation rule are bounded by $B$, the other two are bounded by
+$3B$, using orthogonality or $(1+|s|)/c\le1+\sqrt2<3$.
+Represent successive occurrences of a coordinate by the same identifier
+until a two-coordinate rotation acts on it, when both outputs get fresh
+identifiers. The pivot itself may keep its identifier because both sides
+carry the initial bound $e$. No final coordinate is identified with an
+initial one by periodicity.
+
+Start at depth zero with the pivot bounds and apply the rotation rule
+in synchronous rounds. If all ten input entries have bounds by depth
+$d$, the loss formula gives
+\[
+ S_{\rm in}^2\le10\cdot9^d e^2,\qquad
+ S_{\rm out}^2\le\left(1-\frac{1}{10\cdot9^d}\right)S_{\rm in}^2.
+\]
+The file \texttt{bounds.txt} supplies a representative, weakly equivalent
+cut, window length in sweeps, and depth for each such class.
+Recomputing the depths with \texttt{bounds.py} gives 272 one-sweep
+certificates (including all 165 flagged classes) and 15 two-sweep
+certificates, all of depth at most 20. These lengths refer to the
+indicated cuts. We transport only convergence to all other cuts. The
+resulting factors, as weak as $1-1/(10\cdot9^{20})$ per window, are of no
+practical value as rates; they show only that these classes need no
+limiting argument.
+
+\subsection{The form of the surviving words}
+Call a step meeting $b$ a \emph{star}, specified by its other endpoint.
+Call the other four vertices the \emph{core}. For each of the 72 choices
+the data supply a cut in the same weak class, checked without relabelling
+by \texttt{read\_case}, which also checks the following.
+
+\begin{fact}\label{wordform}
+For each of the 72 placements the supplied cut lies in the weak class of the
+representative without relabelling, and: (a) deleting stars, the six core
+edges come in three successive disjoint pairs; (b) the first two steps at
+the cut are both core rotations; (c) at most one core rotation follows the
+last star before the next cut. In 58 placements the coordinate of $x$ zeroed
+by the last star is untouched before the cut; in the other 14 exactly one
+core rotation follows the last star and it meets that coordinate.
+\end{fact}
+
+Each pair in (a) is a perfect matching, so the three are all the matchings
+on four vertices. A \emph{stage} starts just before its first core rotation
+and ends just after its second. Stars between the rotations lie inside the
+stage. Other stars act between stages.
+
+Move a putative trajectory to this word. Shifts preserve the limits.
+Across an exchange of disjoint rotations, each labelled diagonal undergoes
+the same change with at most a one-step displacement. The four couplings
+to $b$ still tend to zero, since at common endpoints they do so, a core
+rotation preserves their norm, and a star tends to the identity. Thus the
+same omitted vertex and limiting split apply at the chosen cut.
+
+\section{Rigidity of the limiting core}\label{sec:rigid}
+Subtract the common core limit times the identity and display $b$ last,
+writing
+\[
+ M=\begin{pmatrix} C&x\\ x\T&a\end{pmatrix},
+ \qquad C_{ii}\to0,\quad x\to0,\quad a\to r\ne0.
+\]
+Write $P,\mathcal A,N$ for the preceding, current and next core matchings.
+At the start of $\mathcal A$ the two entries of $P$ tend to zero because they
+were annihilated, the other rotation in their stage is disjoint, and
+all intervening stars tend to the identity. Both entries of $\mathcal A$ tend
+to zero by looking forward to their pivot times in the same way.
+Only $N$ can carry nonzero limiting entries.
+
+\begin{lemma}\label{rigid}
+At every stage start, each subsequential core limit is supported on $N$
+with both absolute values $S_\infty/\sqrt2$. Both core tangents tend
+in absolute value to one. At the end the support is $P$ with the same
+absolute values.
+\end{lemma}
+\begin{proof}
+Pass to a subsequence on which the matrix and both angles converge.
+Order the two pairs of $\mathcal A$ as $(i,j),(y,u')$ so $N$ joins $i$ to $y$
+and $j$ to $u'$. Reversing an endpoint order reverses the corresponding
+angle. In these coordinates the limiting cross block is $\diag(u,v)$.
+Let $q_1,q_2$ denote the limiting tangents and $c_1,c_2$ the cosines.
+The transformed block, including the identity limits of the inside stars,
+is
+\[
+ c_1\begin{pmatrix}1&q_1\\-q_1&1\end{pmatrix}
+ \begin{pmatrix}u&0\\0&v\end{pmatrix}
+ c_2\begin{pmatrix}1&-q_2\\q_2&1\end{pmatrix}
+ =
+ c_1c_2\begin{pmatrix}
+ u+q_1q_2v&-q_2u+q_1v\\
+ -q_1u+q_2v&v+q_1q_2u
+ \end{pmatrix}.
+\]
+The two diagonal positions in this cross block are the upcoming pivots
+$iy,ju'$, hence vanish in the limit. Since $c_1c_2>0$, this gives
+\[
+ u+q_1q_2 v=0,\qquad v+q_1q_2u=0,\qquad
+ \bigl(1-(q_1q_2)^2\bigr)u=0 .
+\]
+If $u=0$ then $v=0$, contradicting $u^2+v^2=S_\infty^2>0$.
+Thus $|q_1q_2|=1$. Both factors have modulus at most one, so both
+have modulus one and $|u|=|v|$. Substitution gives the two opposite
+corners of absolute value $|u|$ on $P$. Compactness gives the claims
+along the whole sequence of occurrences, since every convergent
+subsequence has these absolute values.
+\end{proof}
+
+Scale by $\sqrt2/S_\infty$ and if necessary negate the matrix to put
+$r>0$, using the same letters in these units. Translation and nonzero
+scalar multiplication preserve the admissible recorded rotations.
+Each boundary limit of $C$ is now a signed matching matrix $K$ with
+$K^2=\id_4$. Its two disjoint signed exchanges each have eigenvalues
+$1,-1$. Continuity of the characteristic polynomial and similarity at
+every step show that the \emph{exact} spectrum at every step is
+\[
+                   1,\ 1,\ -1,\ -1,\ r .
+\]
+The limiting motion by itself gives no contradiction. Indeed
+Remark~\ref{cycle} illustrates how a signed matching can move indefinitely
+if scalar blocks admit free rotations.
+
+
+\section{A common scale for all fixed future offsets}\label{sec:scale}
+At time $k$ just before a step, define
+\[
+ L_k=\max\left\{\|x_k\|_2,\ \max_i\sqrt{|(C_k)_{ii}|},\
+                  \ind_{\{\text{core step}\}}\sqrt{|p_k|}\right\}.
+\]
+The shifted, scaled matrices are understood. We have $L_k\to0$.
+It cannot be eventually zero. Otherwise every remaining pivot would be
+zero, so the identity rule and a full sweep would give $S_\infty=0$.
+
+\begin{lemma}[Aligned tail maxima]\label{tail}
+There exist increasing starts $n_\nu$ of the chosen word and positive
+$\eps_\nu\to0$ such that
+\[
+ \forall \nu\quad\forall j\ge0\qquad L_{n_\nu+j}\le\eps_\nu .
+\]
+A fixed component of $L$ at a fixed offset $j_*\in\{0,\ldots,9\}$
+attains $\eps_\nu$ for all $\nu$. On a single such sequence, for every
+fixed integer $j\ge0$ the matrices and angles themselves converge, as do
+\[
+ \frac{x_{n_\nu+j}}{\eps_\nu}\to z(j),\qquad
+ \frac{(C_{n_\nu+j})_{ii}}{\eps_\nu^2}\to D_i(j),\qquad
+ \frac{p_{n_\nu+j}}{\eps_\nu^2}\to B(j)
+ \quad\text{(last limit at core steps only).}
+\]
+\end{lemma}
+\begin{proof}
+Begin a tail at any word start $m$. Some $L_h>0$ for $h\ge m$, and
+all sufficiently late values are below $L_h/2$. Thus a positive maximum
+is attained at a finite $k\ge m$. Take $\eps$ equal to it and
+$n=m+10\lfloor(k-m)/10\rfloor$. Then $m\le n\le k<n+10$ and the
+entire tail from $n$ is controlled. Begin the next search at $n+10$.
+The resulting maxima tend to zero. There are finitely many attaining
+offsets and component choices, so select an infinite subsequence fixing
+both. For offset zero, boundedness gives a subsequence with convergence
+of the finite list in the statement. At offset one take a further
+subsequence, and continue, always retaining the fixed attainment.
+Taking the $\nu$th member of the $\nu$th nested subsequence gives
+convergence for every fixed offset. No uniform convergence in $j$ is used.
+\end{proof}
+
+We suppress $j,\nu$ and use primes for the next offset. At any fixed
+offset write $K=\lim C$ and $t=1/r$. Between the rotations of a stage,
+$K$ need not be a matching. For a star orient the plane as $(i,b)$.
+The diagonal gap tends to $-r$, hence
+\[
+ q=-\eps t z_i+o(\eps),\qquad
+ s=-\eps t z_i+o(\eps),\qquad c=1-\tfrac12\eps^2t^2z_i^2+o(\eps^2).
+\]
+Indeed $q\to0$ first, then divide the pivot equation by $\eps$.
+Since $x'_h=cx_h-sC_{hi}$ for $h\ne i$, and $x'_i=0$, the limiting rules are
+\[
+ z'_i=0,\qquad z'_h=z_h+tK_{hi}z_i\ (h\ne i),\qquad
+ D'_i=D_i-tz_i^2,\qquad D'_h=D_h\ (h\ne i).
+\]
+The limiting core is unchanged. Every core entry changes by $O(\eps^2)$
+at a star. In fact for $h\ne i$,
+$C'_{ih}-C_{ih}=(c-1)C_{ih}+s x_h$, while $C'_{ii}-C_{ii}=qx_i$.
+
+At a core step on $ij$, let $\sigma=\lim q=\pm1$ by
+Lemma~\ref{rigid}. The vector $z$ rotates on this pair by
+\[
+ U_\sigma=\frac1{\sqrt2}\begin{pmatrix}1&\sigma\\-\sigma&1\end{pmatrix}
+\]
+and $K$ undergoes the corresponding congruence. Dividing the pivot
+equation by $\eps^2$ gives $\sigma(D_i-D_j)=0$, since
+$(1-q^2)p/\eps^2\to0$. Thus $D_i=D_j$ just before the step and
+their changes are $\sigma B,-\sigma B$.
+
+\begin{lemma}\label{nonzero}
+At the chosen initial cut $z(0)\ne0$.
+\end{lemma}
+\begin{proof}
+Suppose $z(0)=0$. The recurrences make $z$ zero at every fixed future
+offset, so stars leave all $D_i$ unchanged. At every stage start the
+two $D$'s on each pair agree. For the second pair this follows by
+looking forward to its rotation, because the first pair is disjoint.
+The sum within each pair is preserved through that stage and the stars
+up to the next start. At that next start the pairs have changed, and
+each old pair meets each new pair once. Since values are constant on
+each new pair, the two old sums are equal: if the old pairs are
+$\{a,e\},\{c,f\}$ and the new pairs $\{a,c\},\{e,f\}$, then
+$D_a+D_e=D_c+D_f$. Hence all four $D_i$ agree
+at every start.
+
+To see their sum, the exact trace gives $\operatorname{tr} C=r-a$.
+At a start $C\to K$, whose spectrum is $\{1,-1\}$. When $r\ne1$,
+$r\id-C$ has a bounded inverse eventually, and the eigenvalue equation
+for $r$ gives
+\[
+ r-a=x\T(r\id-C)^{-1}x=o(\eps^2).
+\]
+Indeed an eigenvector with last coordinate zero would then vanish,
+so normalize that coordinate to one and solve the first four equations.
+When $r=1$, symmetry and the exact spectrum imply $M^2=\id_5$ and
+$1-a^2=\|x\|^2=o(\eps^2)$. Since $a\to1$ this gives the same estimate.
+Thus $\sum D_i=0$, forcing every $D_i$ to be zero at every start.
+They are zero also at the preceding stage end because the intervening
+stars have no effect on $D$. Each vertex experiences just one core
+change in a stage. Both $B$'s therefore vanish and all intermediate
+$D_i$ vanish. This contradicts the fixed attainment in
+Lemma~\ref{tail}, which requires $\|z\|=1$, some $|D_i|=1$ or
+some $|B|=1$ within the first ten steps.
+\end{proof}
+
+The next observation uses one step before $n_\nu$, outside the window of
+Lemma~\ref{tail}; it needs only orthogonality and the bound at the cut.
+By Finite computation~\ref{wordform}(c), the last star before the cut left
+one coordinate of $x$ exactly zero.
+If no subsequent rotation touches it, that coordinate of $z(0)$ is zero.
+Otherwise the single intervening rotation acts on a vector with one
+zero coordinate and has limiting tangent of modulus one. The vector
+just after the star is $O(\eps)$ by orthogonality and the bound at the
+cut, even though the star lies before $n_\nu$. Thus the two output
+coordinates satisfy $z_i(0)=\pm z_j(0)$, since equality of absolute
+values is closed under limits. This conclusion needs no
+backward estimate on the preceding core pivots. A fixed diagonal sign
+conjugation makes both initial matching entries positive, since the edges
+are disjoint. It preserves the alternatives just obtained, allowing either
+relative sign. The two alternatives are the 58 and 14 placements of
+Finite computation~\ref{wordform}.
+
+\section{Second-order information at stage boundaries}\label{sec:second}
+At a start or end define $F$ by the following limit. Its existence
+follows from the spectrum, even at the first start.
+For $r\ne1$ take a unit eigenvector for $r$ with last coordinate $\alpha$.
+Its core component is $\alpha(r\id-C)^{-1}x$ and $\alpha^2\to1$.
+The matrix $M^2-\id$ is $r^2-1$ times the projector onto this vector.
+The core block on the left is $C^2-\id+xx\T$. Since
+$(r\id-K)^{-1}=t(\id+tK)/(1-t^2)$, division by $\eps^2$ yields
+\begin{equation}\label{eq:spec}
+ F:=\lim\frac{C^2-\id}{\eps^2}
+   =\frac{(\id+tK)zz\T(\id+tK)}{1-t^2}-zz\T,\qquad t\ne1.
+\end{equation}
+If $r=1$ the exact identity $M^2=\id$ gives $C^2-\id=-xx\T$ and
+$Cx+ax=0$. Hence
+\begin{equation}\label{eq:unit}
+ F=-zz\T,\qquad Kz=-z,\qquad t=1 .
+\end{equation}
+The two cases cover every $r>0$. In particular no estimate has to be
+uniform as the isolated eigenvalue approaches a core eigenvalue.
+
+\begin{lemma}[Entry sizes at the boundary]\label{sizes}
+Write $\mathcal A=\{ij,km\}$ in execution order. With $P,N$ as above, the table
+lists the entries at fixed stage boundaries after extraction. Each
+symbol in a matching column applies to both its edges unless split
+into separate columns. Put $E_2=O(\eps^2)$ and $K_2=K_{ab}+O(\eps^2)$
+on edge $ab$.
+\[
+\begin{array}{@{}lccccc@{}}
+\toprule
+ & C_{ll} & P & ij & km & N\\
+\midrule
+\text{First start}& E_2 & o(1)& E_2 & E_2 & K_{ab}+o(1)\\
+\text{Every later start}& E_2 & E_2 & E_2 & E_2 & K_2\\
+\text{Every end}& E_2 & K_2 & E_2 & 0\ \text{exactly} & E_2\\
+\bottomrule
+\end{array}
+\]
+The $ij$ entry is exactly zero just after its rotation and stays zero
+through the end if no inside star meets it.
+\end{lemma}
+\begin{proof}
+The diagonal and pivot bounds are those of Lemma~\ref{tail}. Looking
+forward from a start, the first rotation leaves $km$ intact, and the
+finitely many inside stars change it by $O(\eps^2)$ in total. At an end,
+$km$ has just been annihilated, while $ij$ was annihilated and then
+changed only by inside stars. Looking forward to the next two disjoint
+core pivots gives $O(\eps^2)$ for the two edges of $N$ at this end,
+including stars before or inside that next stage. Looking back from
+any later start to the preceding end gives the same bound for $P$.
+This last argument is unavailable at the first start.
+
+At every end and every later start let $b'$ be the partner of $l$ in $K$.
+All entries of row $l$ except $C_{lb'}$ are $O(\eps^2)$. Equations
+\eqref{eq:spec}--\eqref{eq:unit} give
+\[
+ C_{lb'}^2=(C^2)_{ll}-\sum_{h\ne b'} C_{lh}^2
+          =1+O(\eps^2)+O(\eps^4).
+\]
+Since $C_{lb'}\to K_{lb'}=\pm1$, division by $C_{lb'}+K_{lb'}$
+gives the claimed $K_2$ estimate.
+\end{proof}
+
+
+\subsection{Nine necessary quadratic equations}
+Use the next five stages, numbering the initial one as stage 1.
+At the start of a stage let $K$ match $i$ to $y$ and $j$ to $u$, with
+$\{y,u\}=\{k,m\}$. For stages 2 through 5 the four summands in each
+matched entry are
+\begin{align*}
+ (C^2)_{iy}&= C_{ii}C_{iy}+C_{iy}C_{yy}
+                 + C_{ij}C_{jy}+C_{iu}C_{uy},\\
+ (C^2)_{ju}&= C_{jj}C_{ju}+C_{ju}C_{uu}
+                 + C_{ji}C_{iu}+C_{jy}C_{yu}.
+\end{align*}
+In each row the final two products use only off-matching entries and
+are $O(\eps^4)$. In the first row the first two products are respectively
+$\eps^2 D_i K_{iy}+o(\eps^2)$ and $\eps^2 D_y K_{iy}+o(\eps^2)$.
+In the second they are $\eps^2 D_j K_{ju}+o(\eps^2)$ and
+$\eps^2 D_u K_{ju}+o(\eps^2)$. Each replacement of the matched
+factor by its limit costs $O(\eps^4)$. Divide by $\eps^2$ and multiply
+each row by its matching sign. Initially $D_i=D_j$, and just before
+the second rotation the two updated values on $y,u$ agree. Their
+only changes in the meantime are star changes. Thus
+\begin{equation}\label{eq:tie}
+ \begin{aligned}
+ K_{iy}F_{iy}-K_{ju}F_{ju}
+ &=D_i+D_y-D_j-D_u\\
+ &=t\sum_{\text{inside stars }v}
+       (\ind_{v=y}-\ind_{v=u})z_v^2 .
+ \end{aligned}
+\end{equation}
+Every summand uses $z$ immediately before that star. We omit this
+equation at stage 1.
+
+For all five stages let $H$ denote the scaled $ij$ entry at the end.
+It starts at zero just after the first rotation. An inside star at $i$
+adds $(c-1)C_{ij}+s x_j$, with the first term $O(\eps^4)$ because
+$C_{ij}=O(\eps^2)$ after annihilation, and the second equal to
+$-\eps^2t z_i z_j+o(\eps^2)$. A star at $j$ gives the same expression
+with $i,j$ exchanged. Every other star and the rotation on $km$
+leave this entry alone. Hence
+\begin{equation}\label{eq:regen}
+ H:=\lim C_{ij}^{\rm end}/\eps^2
+   =-t\sum_{\substack{\text{inside stars }v\\v\in\{i,j\}}}z_i z_j .
+\end{equation}
+Use $K,F$ now at the end. Let $h$ be the partner of $j$ and $g$ the
+partner of $i$ there, so $\{g,h\}=\{k,m\}$ and $ih\in N$. Expand
+\[
+ (C^2)_{ih}= C_{ii}C_{ih}+C_{ih}C_{hh}
+             +C_{ij}C_{jh}+C_{ig}C_{gh}.
+\]
+The first two products are separately $O(\eps^4)$ by Lemma~\ref{sizes}.
+The third is $(\eps^2 H+o(\eps^2))(K_{jh}+O(\eps^2))$ and the last
+vanishes exactly since $gh$ was the second pivot. We obtain
+\begin{equation}\label{eq:end}
+                         F_{ih}=K_{jh}H .
+\end{equation}
+In particular, inside the first stage we have used only the reset value
+of $ij$ and the end estimates. There is no assumption of a second-order
+expansion at the initial cut.
+
+Equations \eqref{eq:tie} and \eqref{eq:end} give four plus five constraints
+with \eqref{eq:regen} substituted. For fixed $t$ and fixed rotation signs,
+the evolution of $z$ is linear, so these are homogeneous quadratics
+in $z(0)$. Additional necessary conditions may be dropped since we will
+exclude even this larger set of candidates.
+
+\section{Exact exclusion of the nonzero vector}\label{sec:exclusion}
+\subsection{Branches and variables}
+For each of the 72 cuts, the initial $K$ is positive on the second
+stage's matching. Orient core pairs in increasing order. Choose the
+first rotation sign at each of five stages. By Lemma~\ref{rigid}
+exactly one of the second signs clears the next matching, as is also
+checked by multiplication. This gives $2^5$ sign strings, without
+imposing periodicity on the signs. In 58 cuts one coordinate is zero.
+In 14 cuts there is a relation $z_i=\pm z_j$, where the two vertices
+lie on distinct initial matching edges. Taking both relative signs
+gives $(58+2\cdot14)2^5=2752$ branches for each spectral case.
+
+For $t=1$ the initial vector is antisymmetric on each matching edge
+by \eqref{eq:unit}. A coordinate zero removes one of the two parameters.
+A signed equality between different edges likewise leaves a line.
+Substitute a spanning vector in the nine equations. One nonzero value
+suffices to exclude the entire punctured line.
+
+For example, the representative \texttt{0123458679} with $b=0$ has
+cut \texttt{9423587601}. The last star is $02$ and the initial matching
+is $13,24$. The equation $z_2=0$ leaves $(a,0,-a,0)$ in core order
+$1,2,3,4$ at $t=1$. Positive sign on $34$ requires negative sign on
+$12$, giving $(a,a,-a,a)/\sqrt2$. There is no inside star, so
+\eqref{eq:end} requires $F_{31}=0$ whereas \eqref{eq:unit} gives
+$F_{31}=a^2/2$.
+
+For $t>0$, $t\ne1$, eliminate the constrained coordinate, using the
+smaller label on a signed equality. Denote the three remaining coordinates
+in increasing order by $X,Y,Z$. Multiply each residual (left side minus
+right side) by $\Delta=1-t^2$ after using \eqref{eq:spec}. The rows in
+chronological order, with \eqref{eq:tie} before \eqref{eq:end} whenever
+both are used, form a $9\times6$ coefficient matrix on
+\[
+               X^2,\ XY,\ XZ,\ Y^2,\ YZ,\ Z^2 .
+\]
+There is also a $27\times10$ matrix on the cubic monomials, obtained
+by multiplying each equation by each of $X,Y,Z$. At any given $t$,
+full column rank of either matrix forces all monomials of the
+corresponding degree to vanish. They include the three pure powers.
+
+\subsection{A rational implementation}\label{rational}
+The routine \texttt{equations} in \texttt{algebra.py} works over $\Q[t]$.
+Replace $U_\sigma$ on $z$ by $\sqrt2 U_\sigma$ and apply this latter
+matrix to $K$ by \emph{similarity}, using the inverse on the right.
+More precisely, with $L$ diagonal recording a factor $\sqrt2$ per
+rotation experienced by each coordinate, the stored objects are
+$Lz$ and $LKL^{-1}$. This holds initially and at each core rotation
+since the two incoming coordinates have equal factors. A star uses
+$(LKL^{-1})_{hi}(Lz)_i=L_{hh}K_{hi}z_i$ and resets one coordinate,
+so the representation persists. At a boundary all factors are equal.
+
+At stage $\ell$, the start residual in \eqref{eq:tie} acquires the
+factor $2^{\ell-1}$. Its inside terms involve only the second pair,
+which has not yet rotated. The inside products in \eqref{eq:regen}
+use only the first pair after rotation, so the entire end residual in
+\eqref{eq:end} acquires $2^\ell$. The same scalings apply to the unit
+case. These nonzero factors have no effect on the solution set.
+
+
+\subsection{A second derivation by matrix multiplication}\label{second}
+The file \texttt{derive.py} independently decodes each cut from its digits,
+separates the stars, and identifies the last-star constraint. It uses
+multivariate rational polynomials with a formal $s_0^2=2$ and a
+bookkeeping variable $e$ with $e^3=0$. It does not use the update
+functions or coefficient arrays of \texttt{algebra.py}. To reproduce
+the calculation for one stage, form the formal matrix
+\[
+ \begin{pmatrix}
+ t(K+e^2 W)&te z\\ te z\T&1
+ \end{pmatrix}
+\]
+with ten independent formal placeholders in the symmetric $W$. This represents the
+retained coefficients of $tM$. Only the constant term of the last
+diagonal and the linear term of the cross vector are needed. Higher
+terms there would be multiplied by at least two and one powers of $e$,
+respectively, in the core changes due to a star.
+
+For each rotation multiply the two rows and then the two columns.
+For a star take $b_1$ equal to the coefficient of $e$ in the scaled
+pivot divided by the constant diagonal gap $-1$. Use sine $eb_1$ and
+cosine $1-e^2 b_1^2/2$. For a core rotation use cosine $s_0/2$ and
+sine $\sigma s_0/2$. Read the coefficient of $e^2$ in its rotated
+pivot and multiply by $-2\sigma/t$ to recover the pre-step diagonal
+difference at that order. Indeed the pivot term proportional to
+$c^2-s^2$ vanishes and the other term is $-cs$ times the gap. Impose
+the exact zero output, then continue the products. Test both second
+signs on the constant term and require a unique choice clearing both
+upcoming entries.
+
+This calculation uses only specific coefficients. The leading rotations
+suffice on the $O(\eps^2)$ pivot blocks and on $x/\eps$, by the limits
+already proved. When forming the next matching, no rate of approach
+of a core angle to its limit is assumed. The program never uses second-order outputs across the two pairs
+from a core rotation as boundary data. At an end, it uses
+fresh unspecified entries of $W$ except on the two just-used edges.
+At the first start, no matched-entry test is made and there is no inside
+star. Only the constant cross block, the leading $z$, and the reset
+pivot entries affect the first end equation. Thus the formal calculation
+there requires no bound on the previous matching beyond $o(1)$.
+In particular, the formal truncation does not claim an $O(\eps^3)$
+remainder for the actual iterates.
+
+To recover the spectral side compute the adjugate of $\id-tK$,
+whose determinant is $\Delta^2$. Divide the adjugate by $\Delta$
+and check that multiplication by $\id-tK$ gives $\Delta\id$.
+Use this inverse numerator for the cleared projector contribution
+in \eqref{eq:spec}. Use the involution separately for \eqref{eq:unit}.
+For each relevant entry subtract the order-two coefficient obtained by
+squaring the full formal core. At a start take the signed difference
+of the two resulting residuals and add the two pre-step diagonal
+differences oriented as $i$ minus $j$ and $y$ minus $u$, with the same
+denominator clearing. This cancels exactly the start diagonals and
+leaves \eqref{eq:tie}. At an end take the $ih$ residual directly.
+All unspecified entries must cancel identically. Apply the calculated
+maps to the initial vector through five stages, using physical rotations
+throughout. In the unit case, enumerating ternary vectors recovers the
+two opposite spanning vectors of the line, since its constraints consist
+only of zeros and signed identifications.
+
+Finally apply the row factors of Section~\ref{rational}, check cancellation
+of radicals, and expand by exponent triples. For the cubic lift, multiply
+the multivariate polynomials by the three variables before extraction.
+Compare every coefficient with the arrays used in elimination, including
+the quadratic rows on the unit line. This checks the translation of the
+boundary identities into polynomial systems. It shares the mathematical
+reduction and the arithmetic library with the first calculation.
+
+\subsection{Rank at every positive nonunit parameter}
+The program first tries the six-column matrix and uses the ten-column
+matrix if necessary. The following test avoids sampling $t$.
+
+\begin{enumerate}
+\item Work over $\Q[t]$. Select a nonzero pivot $p$ of least degree,
+breaking ties by row and column. For pivot row $a$ and another row
+$b$ with entry $v\ne0$ in that column replace $b$ by $pb-va$.
+Keep rows with $v=0$ unchanged. Divide a changed nonzero row by its
+common polynomial factor when this has positive degree. Record every
+nonconstant pivot and every nonconstant factor divided out. Delete
+the pivot row and column and discard zero rows. Where the recorded
+polynomials do not vanish, these operations are invertible row
+operations followed by removal of one independent pivot. Completing
+all columns certifies full rank off the recorded zero sets. If a generic
+test fails on the quadratics, start anew on the cubics.
+
+\item For each exceptional polynomial remove all factors $t,t-1,t+1$,
+make it monic, and take its square-free part by dividing by its gcd with
+its derivative. Remove the gcd with the product of previously verified
+moduli. Constants need no test. A nonzero polynomial with all coefficients
+nonnegative has no positive root and can also be skipped.
+
+\item For each remaining modulus $g$, reduce the original matrix modulo
+$g$ and repeat the elimination, reducing each changed row modulo $g$
+and cancelling no row factors. A pivot coprime to $g$ is nonzero at
+every root. If its gcd with $g$ is nonconstant, the reduced pivot is
+nonzero of degree less than $\deg g$, so the gcd and the complementary
+factor have strictly smaller positive degrees. Verify their product
+and retest both from the original matrices. This covers the union of
+their roots and terminates by degree descent. A successful test with
+no split permits adding $g$ to the verified product. At a modulus
+where the smaller matrix runs out of pivots, try the cubic one.
+Failure of both tests, generically or at a modulus, stops verification.
+\end{enumerate}
+
+\begin{fact}\label{ranks}
+For all 2,752 branches the two constructions agree coefficient by
+coefficient. The unit line has a nonzero evaluation in at least one
+of its nine rows in each branch. For every branch the rank test
+succeeds over the entire positive nonunit domain. In every branch the
+generic test on the $9\times6$ quadratic matrix fails, so the cubic matrix
+is always used. The procedure performs 15,858 modulus tests,
+counting repeated tests and splits across the computation.
+\end{fact}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{main}]
+Finite computations~\ref{census} and~\ref{wordform} and Lemma~\ref{diag} put any trajectory
+with positive limiting off-norm into one of the 72 placements. By
+Lemmas~\ref{rigid}--\ref{nonzero} it yields a nonzero vector at the cut.
+The spectral identities and Lemma~\ref{sizes} force this vector to solve
+the nine equations in one of the enumerated branches. Finite
+computation~\ref{ranks} excludes it, both at the eigenvalue collision
+and away from it. Thus $S_\infty=0$. The labelled diagonal limits
+give convergence of the full matrix, whose characteristic polynomial
+has remained unchanged.
+\end{proof}
+
+\section{A consequence for the one-sided method}\label{sec:onesided}
+In the one-sided method of Hestenes \cite{Hestenes} a real $m\times5$ matrix
+$G$ is multiplied on the right by plane rotations, which act on pairs of
+columns. At the pair $ij$ the angle is computed by the rule of
+Section~\ref{sec:rule} from the entries of $A=G\T G$, that is, from the
+inner products and squared norms of columns $i$ and $j$.
+
+\begin{corollary}\label{onesided}
+For every real $m\times5$ matrix $G_0$ and every word, the one-sided Jacobi
+iteration $G_{k+1}=G_kR_k\T$ with this rule, in exact arithmetic, satisfies
+$G_k\T G_k\to\Lambda$, a diagonal matrix of the eigenvalues of $G_0\T G_0$.
+Thus all inner products of distinct columns of $G_k$ tend to zero, each
+squared column norm converges, and the multiset of limits is the multiset of
+eigenvalues of $G_0\T G_0$: the squared singular values of $G_0$, together
+with $5-m$ zeros if $m<5$. Nothing is claimed about convergence of $G_k$
+itself, of its column directions or of the accumulated rotations.
+\end{corollary}
+\begin{proof}
+$A_k=G_k\T G_k$ satisfies $A_{k+1}=R_kA_kR_k\T$, and $R_k$ is exactly the
+rotation that the two-sided rule chooses for $A_k$, including the identity
+at a zero pivot and either sign at a tie. Theorem~\ref{main} applies to $A_k$.
+\end{proof}
+
+\section{Relation to earlier coverage}\label{sec:coverage}
+The flag in \texttt{cases.json} tests the generalized serial definition
+alone; exactly 191 oriented classes lie outside that family. Nazareth
+\cite{Naz} proves convergence for a class of orders produced by a recursive
+Procedure~P \cite[\S2.1, pp.~154--155]{Naz}, with the same angle rule as
+ours (angles at most $\pi/4$, the identity at a zero pivot, and a fixed sign
+at ties). Hari and Begovi\'c
+Kova\v c \cite[p.~20]{block} place their permuted-column family within
+Nazareth's, and Novakovi\'c \cite[\S2.2.1, Proposition~2.3]{Nov} discusses
+steps of Procedure~P.
+
+To locate our classes relative to Nazareth's we generated every order that
+Procedure~P can return, both as written (splits into consecutive blocks) and
+under the reading in Remark~2 of that paper \cite[pp.~156--157]{Naz}
+(splits into arbitrary subsets), and
+mapped each to its oriented class. The auxiliary script
+\texttt{coverage.py}, which is not part of the proof, gives the following.
+\begin{itemize}
+\item At order five both readings reach the same 174 of the 356 oriented
+classes ($1{,}106{,}880$ of the $3{,}628{,}800$ words): all 165 generalized
+serial classes and nine others. None of the 62 classes with four tied
+limits is reached. The remaining 182 classes contain $2{,}521{,}920$ words.
+\item At order four Procedure~P reaches four of the five classes and misses
+the class of the parallel order $(12,34),(13,24),(14,23)$, which is the
+subject of \cite{parallel}.
+\item Consider the 720 words of order five that execute the ten pairs as
+five consecutive rounds of two disjoint pairs (the order within a round does
+not affect the class). Of these, 120 lie in the class of the row-cyclic order
+and 600 in the class with representative \texttt{0124637589}, one of the 62
+four-tied classes; so the class of a parallel order depends on the order in
+which its rounds are executed. The Brent--Luk order shown by Luk and Park
+\cite[Fig.~11]{LukPark}, $(12,34),(24,15),(45,23),(53,41),(31,52)$ in their
+labels $1,\ldots,5$, lies in the row-cyclic class. By contrast the
+circle-method schedule in \texttt{coverage.py} (six players, player 5 a
+dummy, the arrangement rotated by one place per round) gives, in the labels
+$0,\ldots,4$ of Section~\ref{sec:finite}, the word
+$14,23,04,12,03,24,02,13,01,34$, which lies in the four-tied class.
+\end{itemize}
+Thus the 182 classes outside these two families, including all 62 four-tied
+classes, are settled here; we have not compared them with every other family
+of orders considered in the literature, and no priority claim is made. The
+same script recomputes the partition into 356 classes and their sizes with
+code separate from \texttt{schedule.py}.
+
+\section{Discussion}\label{sec:discussion}
+\paragraph{For users of Jacobi methods.} In exact arithmetic, the Jacobi
+method on a $5\times5$ real symmetric matrix converges for any cyclic
+ordering the implementer chooses, including every parallel ordering, and the
+Gram matrices of the one-sided method on a matrix with five columns converge
+to diagonal form, provided zero pivots are skipped and angles are kept in
+$[-\pi/4,\pi/4]$. Remark~\ref{cycle} shows that the skip is essential and
+not a technicality. The theorem gives no rate for the 62 hard classes and
+says nothing about rounding errors.
+
+\paragraph{For the general question.} The arguments of Section~\ref{sec:diag}
+and the propagation rules of Section~\ref{sec:finite} do not depend on the
+order, and zero propagation is a finite test for any given word. What is specific to
+order five is the structure of the survivors: a core of four tied indices
+whose limiting off-diagonal part is a signed perfect matching, moved by
+three matchings in turn, and a single decoupling index. For larger orders
+the survivors may contain several tied groups, cores of odd size, which have
+no perfect matching, or several decoupled indices, and the final elimination
+may involve several parameters instead of one. The number of classes also
+grows rapidly. Settling order six by the same route would require both new
+rigidity statements and a much larger computation; the general case remains
+open, as do rates of convergence for the hard classes, the complex
+Hermitian case and block methods.
+
+\paragraph{Assurance.} The finite parts of the proof are exact computations
+replayed by the accompanying verifier, which also checks twelve deliberate
+faults for the intended rejection. The equations of Section~\ref{sec:second}
+are constructed twice, by different programs, and agree coefficient by
+coefficient; both rely on the same written reduction. The analytic arguments
+of Sections~\ref{sec:diag}--\ref{sec:second} are written proofs and are not
+formally verified.
+
+\section{Summary in plain language}\label{sec:summary}
+Jacobi's method finds the eigenvalues of a symmetric matrix by repeatedly
+zeroing one off-diagonal entry at a time with a rotation. Since 1960 it has
+been asked whether it matters in which fixed order the entries are visited.
+For $4\times4$ matrices it was known not to matter. This paper shows that it
+does not matter for $5\times5$ real symmetric matrices either, as long as the
+method does nothing when the chosen entry is already zero and uses the usual
+small rotation otherwise. Without that rule the method can cycle forever, as
+a small example shows. The proof sorts the 3.6 million orders into 356
+families, rules out most families by tracking which entries must shrink to
+zero, and rules out the hardest 62 by an exact algebraic computation. The result is for exact
+arithmetic and for order five only; larger matrices remain open.
+
+\section*{Status, reproduction and licence}
+This paper and its programs were prepared with AI assistance. They were
+checked internally by exact replay, by a separate recomputation of the
+class partition and class sizes, and by adversarial review with a second AI
+model; they have not been peer reviewed, and no part is formalised in a
+proof assistant. Run \texttt{./verify.sh quick} to check the manifest, the
+cycle, the census and cuts, all window bounds, both equation constructions
+and the rank certificates; \texttt{./verify.sh full} adds the negative
+controls and the coverage audit. The companion README specifies the
+environment. The text is dedicated to the public domain under CC0~1.0; the
+programs are released under the MIT licence.
+
+\begin{thebibliography}{99}
+\bibitem{four}
+E.~Begovi\'c Kova\v c and V.~Hari,
+Jacobi method for symmetric $4\times4$ matrices converges for every cyclic
+pivot strategy, \emph{Numer. Algorithms} \textbf{78} (2018), 701--720.
+\doi{10.1007/s11075-017-0396-8}. Pinpoint references are to
+\arx{1701.02387v2}.
+
+\bibitem{parallel}
+E.~Begovi\'c Kova\v c and V.~Hari,
+On the global convergence of the Jacobi method for symmetric matrices
+of order 4 under parallel strategies, \emph{Linear Algebra Appl.}
+\textbf{524} (2017), 199--234. \doi{10.1016/j.laa.2017.03.003}.
+Pinpoint references are to \arx{1701.02334v2}.
+
+\bibitem{serial}
+E.~Begovi\'c Kova\v c and V.~Hari,
+Convergence of the complex block Jacobi methods under the generalized
+serial pivot strategies, \emph{Linear Algebra Appl.} \textbf{699} (2024),
+421--458. \doi{10.1016/j.laa.2024.07.012}. Pinpoint references are to
+\arx{2401.00533v2}.
+
+\bibitem{FH}
+G.~E. Forsythe and P.~Henrici,
+The cyclic Jacobi method for computing the principal values of a complex
+matrix, \emph{Trans. Amer. Math. Soc.} \textbf{94} (1960), 1--23.
+\doi{10.1090/S0002-9947-1960-0109825-2}.
+
+\bibitem{Hansen}
+E.~R. Hansen, On cyclic Jacobi methods, \emph{J. Soc. Indust. Appl. Math.}
+\textbf{11} (1963), 448--459. \doi{10.1137/0111032}.
+
+\bibitem{block}
+V.~Hari and E.~Begovi\'c Kova\v c,
+Convergence of the cyclic and quasi-cyclic block Jacobi methods,
+\arx{1604.05825v3} (2017).
+
+\bibitem{Hari25}
+V.~Hari, Global and quadratic convergence of the block Jacobi method for
+Hermitian matrices under the de Rijk pivot strategy, \emph{Electron. Trans.
+Numer. Anal.} \textbf{63} (2025), 83--128. \href{https://doi.org/10.1553/etna_vol63s83}{doi:10.1553/etna\_vol63s83}.
+
+\bibitem{Henrici58}
+P.~Henrici, On the speed of convergence of cyclic and quasicyclic Jacobi
+methods for computing eigenvalues of Hermitian matrices, \emph{J. Soc.
+Indust. Appl. Math.} \textbf{6} (1958), 144--162. \doi{10.1137/0106008}.
+
+\bibitem{HZ}
+P.~Henrici and K.~Zimmermann, An estimate for the norms of certain cyclic
+Jacobi operators, \emph{Linear Algebra Appl.} \textbf{1} (1968), 489--501.
+\doi{10.1016/0024-3795(68)90023-2}.
+
+\bibitem{Hestenes}
+M.~R. Hestenes, Inversion of matrices by biorthogonalization and related
+results, \emph{J. Soc. Indust. Appl. Math.} \textbf{6} (1958), 51--90.
+\doi{10.1137/0106005}.
+
+\bibitem{LukPark}
+F.~T. Luk and H.~Park, On parallel Jacobi orderings, \emph{SIAM J. Sci.
+Stat. Comput.} \textbf{10} (1989), 18--26. \doi{10.1137/0910002}.
+
+\bibitem{Masc}
+W.~F. Mascarenhas, On the convergence of the Jacobi method for arbitrary
+orderings, \emph{SIAM J. Matrix Anal. Appl.} \textbf{16} (1995),
+1197--1209. \doi{10.1137/S0895479890179631}.
+
+\bibitem{Naz}
+L.~Nazareth, On the convergence of the cyclic Jacobi method,
+\emph{Linear Algebra Appl.} \textbf{12} (1975), 151--164.
+\doi{10.1016/0024-3795(75)90063-4}.
+
+\bibitem{Nov}
+V.~Novakovi\'c, \emph{Parallel Jacobi-type algorithms for the singular
+and the generalized singular value decomposition}, Ph.D. thesis,
+University of Zagreb, 2017.
+\href{https://urn.nsk.hr/urn:nbn:hr:217:515320}{urn:nbn:hr:217:515320}.
+
+\bibitem{SS}
+G.~Shroff and R.~Schreiber, On the convergence of the cyclic Jacobi method
+for parallel block orderings, \emph{SIAM J. Matrix Anal. Appl.} \textbf{10}
+(1989), 326--346. \doi{10.1137/0610025}.
+\end{thebibliography}
+\end{document}

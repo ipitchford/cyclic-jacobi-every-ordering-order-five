@@ -1,0 +1,2 @@
+# Exact verifier, tested with CPython 3.14.7 and FLINT 3.6.0
+python-flint==0.9.0
